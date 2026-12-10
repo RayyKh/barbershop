@@ -192,9 +192,13 @@ export class ApiService {
   getBarbers(includeDeactivated: boolean = false): Observable<Barber[]> {
     return this.http.get<Barber[]>(`${this.baseUrl}/barbers`).pipe(
       map((barbers) => {
-        // Exclure Ahmed côté frontend par défaut (clients)
-        const deactivated = ['ahmed'];
-        const filtered = includeDeactivated ? barbers : barbers.filter(b => !deactivated.includes(b.name?.toLowerCase() || ''));
+        // Exclure Ahmed, Hamouda et Islem du site
+        const deactivated = ['ahmed', 'hamouda', 'islem'];
+        const filtered = barbers.filter(b => {
+          const name = (b.name || '').toLowerCase().trim();
+          return !deactivated.includes(name);
+        });
+        
         const enriched = filtered.map(b => {
           if (b.name === 'Aladin') {
             return {
@@ -202,14 +206,6 @@ export class ApiService {
               speciality: 'Expert en Détails',
               description: 'Perfectionniste dans les moindres détails : contours, barbe, finitions et rasage. Chaque coupe est soignée jusqu’à la dernière touche.',
               photo: b.photo || 'ala.jpeg'
-            };
-          }
-          if (b.name === 'Hamouda') {
-            return {
-              ...b,
-              speciality: 'Style & Créativité',
-              description: 'Passionné par les tendances et la créativité. Il propose des looks uniques et modernes, avec une touche artistique qui fait la différence.',
-              photo: b.photo || 'hamouda.jpeg'
             };
           }
           return b;

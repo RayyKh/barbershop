@@ -328,7 +328,9 @@ public class AppointmentController {
     @PutMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public Appointment updateStatus(@PathVariable Long id, @RequestParam com.barbershop.entity.AppointmentStatus status) {
-        Appointment appt = appointmentService.updateStatus(id, status);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String currentUsername = authentication.getName();
+        Appointment appt = appointmentService.updateStatus(id, status, currentUsername);
         notifyEmitters(appt);
         return appt;
     }

@@ -55,6 +55,9 @@ public class AppointmentService {
     @Autowired
     private PushNotificationService pushNotificationService;
 
+    @Autowired
+    private AdminMessageService adminMessageService;
+
     private int totalDurationForBarber(List<com.barbershop.entity.Service> services, Barber barber) {
         String barberName = barber != null && barber.getName() != null ? barber.getName().toLowerCase() : "";
         int total = 0;
@@ -64,6 +67,10 @@ public class AppointmentService {
             if (barberName.equals("islem")) {
                 if (n.equals("coupe")) d = 75;
                 else if (n.equals("coupe + barbe dégradé + fixation")) d = 90;
+            }
+            if (barberName.equals("fathi") || barberName.equals("gafsaoui")) {
+                if (n.equals("coupe")) d = 60;
+                else if (n.equals("coupe + barbe dégradé + fixation")) d = 75;
             }
             total += d;
         }
@@ -83,7 +90,7 @@ public class AppointmentService {
         }
 
         if (serviceName.equals("mèches") || serviceName.equals("meches")) {
-            return barberName.equals("islem") || barberName.equals("achref") || barberName.equals("hamouda");
+            return barberName.equals("islem") || barberName.equals("achref");
         }
 
         if (serviceName.equals("brushing")) {
@@ -453,18 +460,11 @@ public class AppointmentService {
         } else {
             LocalTime startOfDay;
             LocalTime endOfDay;
-            Optional<Barber> barberOpt = barberRepository.findById(barberId);
-            boolean isHamouda = barberOpt
-                    .map(Barber::getName)
-                    .map(String::toLowerCase)
-                    .map(name -> name.contains("hamouda"))
-                    .orElse(false);
-
             if (date.getDayOfWeek() == DayOfWeek.MONDAY) {
-                startOfDay = isHamouda ? LocalTime.of(12, 0) : LocalTime.of(10, 30);
+                startOfDay = LocalTime.of(12, 0);
                 endOfDay = LocalTime.of(18, 0);
             } else {
-                startOfDay = isHamouda ? LocalTime.of(12, 0) : LocalTime.of(10, 30);
+                startOfDay = LocalTime.of(10, 30);
                 endOfDay = LocalTime.of(21, 0);
             }
 
@@ -1006,11 +1006,34 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment updateStatus(Long appointmentId, AppointmentStatus status) {
+    public Appointment updateStatus(Long appointmentId, AppointmentStatus status, String currentUsername) {
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment not found"));
         
+        AppointmentStatus oldStatus = appointment.getStatus();
         appointment.setStatus(status);
+        
+        // Notification Rule: If another barber (not Aladin) marks an appointment as DONE on a past date
+        if (status == AppointmentStatus.DONE && oldStatus != AppointmentStatus.DONE) {
+            LocalDate today = LocalDate.now();
+            if (appointment.getDate().isBefore(today)) {
+                User currentUser = userRepository.findByUsername(currentUsername).orElse(null);
+                if (currentUser != null && !"aladin".equalsIgnoreCase(currentUser.getUsername())) {
+                    String msgContent = String.format("ALERT: %s a marqué comme TERMINÉ un rendez-vous passé (%s) du client %s.", 
+                        currentUser.getName(), 
+                        appointment.getDate(), 
+                        (appointment.getUser() != null ? appointment.getUser().getName() : "Inconnu"));
+                    
+                    // 1. Log as Admin Message (Chat)
+                    adminMessageService.sendMessage(msgContent, currentUser.getId(), currentUser.getName());
+                    
+                    // 2. Push Notification to Aladin
+                    userRepository.findByUsername("aladin").ifPresent(aladin -> {
+                        pushNotificationService.sendNotificationToUser(aladin, "Alerte Modification", msgContent);
+                    });
+                }
+            }
+        }
         
         return appointmentRepository.save(appointment);
     }

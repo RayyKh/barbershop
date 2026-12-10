@@ -150,13 +150,16 @@ export class EditAppointmentDialogComponent implements OnInit {
         let totalDuration = 30;
         if (serviceIds && serviceIds.length > 0) {
             const selectedServices = this.services.filter(s => serviceIds.includes(s.id));
-            const isIslem = (this.barbers.find(b => b.id === barberId)?.name || '').toLowerCase() === 'islem';
+            const barberName = (this.barbers.find(b => b.id === barberId)?.name || '').toLowerCase();
             totalDuration = selectedServices.reduce((acc, s) => {
               let d = s.duration || 0;
               const n = (s.name || '').toLowerCase();
-              if (isIslem) {
+              if (barberName === 'islem') {
                 if (n === 'coupe') d = 75;
                 else if (n === 'coupe + barbe dégradé + fixation') d = 90;
+              } else if (barberName === 'fathi' || barberName === 'gafsaoui') {
+                if (n === 'coupe') d = 60;
+                else if (n === 'coupe + barbe dégradé + fixation') d = 75;
               }
               return acc + d;
             }, 0);

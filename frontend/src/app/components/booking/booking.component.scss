@@ -438,25 +438,30 @@
   }
 
   .barbers-picker-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin-left: -5px;
+    margin-right: -5px;
+    width: calc(100% + 10px);
   }
 
   .barber-tile {
-    padding: 8px;
-    gap: 6px;
-    min-height: 108px;
+    padding: 6px 2px;
+    gap: 5px;
+    min-height: 85px;
   }
 
   .barber-tile-photo {
-    width: 56px;
-    height: 56px;
-    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
   }
 
   .barber-tile-name {
-    font-size: 0.82rem;
-    line-height: 1.15;
+    font-size: 0.7rem;
+    line-height: 1;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   /* Élargir le champ de sélection lui-même */

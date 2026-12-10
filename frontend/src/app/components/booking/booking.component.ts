@@ -324,6 +324,7 @@ export class BookingComponent implements OnInit, OnDestroy {
         // 1. Définir la plage horaire complète
         const dayOfWeek = (date instanceof Date) ? date.getDay() : new Date(date).getDay();
         const isMonday = dayOfWeek === 1;
+        const isFriSatSun = dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0;
 
         let startHour = 10;
         let startMinute = 30;
@@ -336,15 +337,15 @@ export class BookingComponent implements OnInit, OnDestroy {
           startHour = 12;
           startMinute = 0;
           endHour = 18;
-        } else if (name.includes("hamouda")) {
-          startHour = 12;
-          startMinute = 0;
         }
-        if (name.includes("dhia")) {
+        
+        if (name.includes("fathi") || name.includes("dhia")) {
           startHour = 10;
           startMinute = 30;
-          endHour = 19;
-          endMinute = 30;
+          if (name.includes("dhia")) {
+            endHour = 19;
+            endMinute = 30;
+          }
         }
 
         const [y, mMonth, day] = dateStr.split('-').map(Number);
@@ -616,6 +617,11 @@ export class BookingComponent implements OnInit, OnDestroy {
       if (serviceName === 'coupe') return 75;
       if (serviceName === 'coupe + barbe dégradé + fixation') return 90;
     }
+    if (name === 'fathi' || name === 'gafsaoui') {
+      const serviceName = (service?.name || '').toLowerCase();
+      if (serviceName === 'coupe') return 60;
+      if (serviceName === 'coupe + barbe dégradé + fixation') return 75;
+    }
     return service?.duration || 0;
   }
 
@@ -641,7 +647,7 @@ export class BookingComponent implements OnInit, OnDestroy {
     }
 
     if (serviceName === 'mèches' || serviceName === 'meches') {
-      return barberName === 'islem' || barberName === 'achref' || barberName === 'hamouda';
+      return barberName === 'islem' || barberName === 'achref';
     }
 
     if (serviceName === 'brushing') {

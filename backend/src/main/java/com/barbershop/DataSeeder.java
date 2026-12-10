@@ -145,24 +145,23 @@ public class DataSeeder implements CommandLineRunner {
         saveOrUpdateService("Masque Noir", "Soin purifiant", 8.0, 15);
         saveOrUpdateService("Épilation à la cire", "Nettoyage précis", 3.0, 15);
 
-        // Create Default Barbers (Aladin, Hamouda, Ahmed)
+        // Create Default Barbers (Aladin, Ahmed)
         if (barberRepository.count() == 0) {
             barberRepository.save(new Barber(null, "Aladin", "Barbier", "ala.jpeg", "Spécialiste en coupes modernes et dégradés de précision. 10 ans d'expérience.", null));
-            barberRepository.save(new Barber(null, "Hamouda", "Barbier", "hamouda.jpeg", "Expert en taille de barbe traditionnelle et soins du visage. Un savoir-faire unique.", null));
             barberRepository.save(new Barber(null, "Ahmed", "Barbier", "ahmed.jpeg", "Maîtrise parfaite des coupes classiques et des styles vintage. Le souci du détail.", null));
         }
 
         saveOrUpdateBarber(
-                "Islem",
+                "GAFSAOUI",
                 "Fade Technicien",
-                "islem.jpeg",
+                "gafsaoui.jpeg",
                 "Barbier qui prend son temps à l’écoute, attentif à ce que tu veux vraiment, avec une bonne ambiance et de vraies discussions",
-                "omar",
+                "gafsaoui",
                 "aladinbarbershop2026#"
         );
 
         saveOrUpdateBarber(
-                "achref",
+                "Achref",
                 "Le Magicien",
                 "omar2.jpeg",
                 "Il se distingue par sa précision et son sens du détail. Il prend son temps, écoute son client et transforme chaque coupe en véritable œuvre.",
@@ -178,9 +177,29 @@ public class DataSeeder implements CommandLineRunner {
                 "dhia",
                 "aladinbarbershop2026#"
         );
+
+        saveOrUpdateBarber(
+                "Fathi",
+                "Spécialiste des dégradés",
+                "fathi.jpeg",
+                "Barbier spécialisé dans les dégradés de haute qualité. Rapide, précis et à l’écoute de chaque client. Chaque coupe est réalisée avec soin pour un résultat propre, moderne et adapté à votre style.",
+                "fathi",
+                "aladinbarbershop2026#"
+        );
         
-        updateBarberPhoto("Hamouda", "hamouda2.jpeg");
         deleteBarberIfExists("Mahdi");
+
+        // Create Admin Aladin
+        if (!userRepository.existsByUsername("aladin")) {
+            User aladinAdmin = new User();
+            aladinAdmin.setName("Aladin Admin");
+            aladinAdmin.setUsername("aladin");
+            aladinAdmin.setPassword(passwordEncoder.encode("aladin2026"));
+            aladinAdmin.setRole(User.Role.ADMIN);
+            aladinAdmin.setEmail("aladin@barber.com");
+            aladinAdmin.setPhone("26000000"); // Placeholder phone
+            userRepository.save(aladinAdmin);
+        }
 
         // Create or Update Default Products
         if (productRepository.count() < 10) {

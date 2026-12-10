@@ -71,7 +71,7 @@ export class AdminDashboardComponent implements OnInit {
   chatExpanded: boolean = false;
   chatRefreshSub?: Subscription;
   selectedChatIdentity: string = '';
-  availableIdentities: string[] = ['Aladin', 'Hamouda', 'Ahmed', 'Admin'];
+  availableIdentities: string[] = ['Aladin', 'Ahmed', 'Admin'];
 
   readonly VAPID_PUBLIC_KEY = "BP07gvsy0ylgW-4T7ch1FOGdTUfPSKKOmsTOzA-ybaHq54q7zovWbzOynSUVQY_7nAg7WAFMS_WfSrgT_yoW2S4";
 
@@ -330,14 +330,17 @@ export class AdminDashboardComponent implements OnInit {
     
     const dateStr = this.formatDateLocal(date);
     const selectedServices = this.lockForm.get('services')?.value as Service[];
-    const isIslem = (barber.name || '').toLowerCase() === 'islem';
+    const barberName = (barber.name || '').toLowerCase();
     const totalDuration = selectedServices && selectedServices.length > 0 
       ? selectedServices.reduce((acc, s) => {
           let d = s.duration || 0;
           const n = (s.name || '').toLowerCase();
-          if (isIslem) {
+          if (barberName === 'islem') {
             if (n === 'coupe') d = 75;
             else if (n === 'coupe + barbe dégradé + fixation') d = 90;
+          } else if (barberName === 'fathi' || barberName === 'gafsaoui') {
+            if (n === 'coupe') d = 60;
+            else if (n === 'coupe + barbe dégradé + fixation') d = 75;
           }
           return acc + d;
         }, 0)

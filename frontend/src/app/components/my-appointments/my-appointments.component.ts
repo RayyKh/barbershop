@@ -735,13 +735,16 @@ export class MyAppointmentsComponent implements OnInit, OnDestroy {
 
   getAppointmentDuration(appt: Appointment): number {
     if (!appt || !appt.services) return 0;
-    const isIslem = (appt.barber?.name || '').toLowerCase() === 'islem';
+    const barberName = (appt.barber?.name || '').toLowerCase();
     return appt.services.reduce((total, s) => {
       let d = s.duration || 0;
       const n = (s.name || '').toLowerCase();
-      if (isIslem) {
+      if (barberName === 'islem') {
         if (n === 'coupe') d = 75;
         else if (n === 'coupe + barbe dégradé + fixation') d = 90;
+      } else if (barberName === 'fathi' || barberName === 'gafsaoui') {
+        if (n === 'coupe') d = 60;
+        else if (n === 'coupe + barbe dégradé + fixation') d = 75;
       }
       return total + d;
     }, 0);
@@ -838,8 +841,7 @@ export class MyAppointmentsComponent implements OnInit, OnDestroy {
         startHour = 12;
         endHour = 18;
       } else {
-        if (barberName.includes("hamouda")) startHour = 12;
-        else if (barberName.includes("ahmed")) startHour = 11;
+        if (barberName.includes("ahmed")) startHour = 11;
         else startHour = 10;
       }
 
@@ -853,8 +855,6 @@ export class MyAppointmentsComponent implements OnInit, OnDestroy {
       // 4. Calculate needed duration based on SELECTED services
       let totalDuration = 0;
       const selectedServiceIds = state.serviceIds || [];
-      
-      const isIslem = (a.barber?.name || '').toLowerCase() === 'islem';
 
       if (selectedServiceIds.length > 0 && this.services.length > 0) {
         // Calculate from selected services
@@ -863,9 +863,12 @@ export class MyAppointmentsComponent implements OnInit, OnDestroy {
           if (s) {
             let d = s.duration || 0;
             const n = (s.name || '').toLowerCase();
-            if (isIslem) {
+            if (barberName === 'islem') {
               if (n === 'coupe') d = 75;
               else if (n === 'coupe + barbe dégradé + fixation') d = 90;
+            } else if (barberName === 'fathi' || barberName === 'gafsaoui') {
+              if (n === 'coupe') d = 60;
+              else if (n === 'coupe + barbe dégradé + fixation') d = 75;
             }
             totalDuration += d;
           }
