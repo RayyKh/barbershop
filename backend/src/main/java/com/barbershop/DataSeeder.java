@@ -152,7 +152,7 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         saveOrUpdateBarber(
-                "GAFSAOUI",
+                "Gafsaoui",
                 "Fade Technicien",
                 "gafsaoui.jpeg",
                 "Barbier qui prend son temps à l’écoute, attentif à ce que tu veux vraiment, avec une bonne ambiance et de vraies discussions",

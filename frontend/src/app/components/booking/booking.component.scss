@@ -246,7 +246,7 @@
         border-right: none;
 
         mat-card-content {
-            padding: 12px !important;
+            padding: 6px !important;
         }
     }
 
@@ -429,7 +429,7 @@
     }
 
     mat-card-content {
-      padding: 8px; /* Encore moins de padding pour maximiser l'espace */
+      padding: 6px; /* Minimum de padding pour maximiser l'espace */
     }
   }
 
@@ -437,31 +437,65 @@
     padding: 0; /* Zéro padding pour le contenu de l'étape */
   }
 
+  /* Neutraliser l'indentation du stepper vertical pour que la grille
+     occupe TOUTE la largeur de la carte (agrandit les cadres) */
+  ::ng-deep .custom-stepper .mat-vertical-content-container {
+    margin-left: 0 !important;
+    border-left: none !important;
+  }
+
+  ::ng-deep .custom-stepper .mat-vertical-content {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  ::ng-deep .custom-stepper .mat-step-content {
+    padding: 0 !important;
+  }
+
   .barbers-picker-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: grid;
+    /* minmax(0, 1fr) empêche les tuiles de déborder de leur colonne (ex: Dhia) */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
-    margin-left: -5px;
-    margin-right: -5px;
-    width: calc(100% + 10px);
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .barber-tile {
-    padding: 6px 2px;
-    gap: 5px;
-    min-height: 85px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    padding: 4px;
+    gap: 3px;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-color: rgba(212, 175, 55, 0.55);
   }
 
   .barber-tile-photo {
-    width: 42px;
-    height: 42px;
-    border-radius: 6px;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    /* contain : l'image entière (y compris verticale) reste visible sans recadrage */
+    object-fit: contain;
+    border-radius: 8px;
   }
 
   .barber-tile-name {
-    font-size: 0.7rem;
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    font-weight: 700;
     line-height: 1;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   /* Élargir le champ de sélection lui-même */
